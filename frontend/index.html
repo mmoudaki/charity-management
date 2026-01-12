@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="description" content="نظام إدارة التبرعات المغربي - نظام متكامل لإدارة التبرعات الخيرية">
+    <meta name="keywords" content="تبرعات, خيرية, مغربي, إدارة, محتاجين, متبرعين">
+    <meta name="author" content="نظام التبرعات المغربي">
+    <title>نظام التبرعات المغربي</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <link href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css" rel="stylesheet">
+    
+    <!-- Flatpickr -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    
+    <!-- Toastr -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Apple Touch Icon -->
+    <link rel="apple-touch-icon" href="assets/icon-192x192.png">
+    
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#2c5f2d">
+    
+    <!-- iOS Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="التبرعات المغربي">
+</head>
+<body>
+    <!-- شاشة التحميل -->
+    <div class="loading-screen" id="loading-screen">
+        <div class="loading-content">
+            <div class="spinner">
+                <i class="fas fa-hands-helping"></i>
+            </div>
+            <h2>نظام التبرعات المغربي</h2>
+            <p>جاري تحميل التطبيق...</p>
+        </div>
+    </div>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div class="login-screen" id="login-screen">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="logo">
+                    <i class="fas fa-hands-helping"></i>
+                    <h1>نظام التبرعات المغربي</h1>
+                </div>
+                <p>منصة متكاملة لإدارة التبرعات الخيرية</p>
+            </div>
+            
+            <div class="login-form">
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="email">
+                            <i class="fas fa-envelope"></i>
+                            البريد الإلكتروني
+                        </label>
+                        <input type="email" id="email" required placeholder="admin@example.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">
+                            <i class="fas fa-lock"></i>
+                            كلمة المرور
+                        </label>
+                        <div class="password-input">
+                            <input type="password" id="password" required placeholder="أدخل كلمة المرور">
+                            <button type="button" class="toggle-password" onclick="togglePasswordVisibility()">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-options">
+                        <label class="checkbox">
+                            <input type="checkbox" id="remember-me">
+                            <span>تذكرني</span>
+                        </label>
+                        <a href="#" class="forgot-password" onclick="showForgotPassword()">نسيت كلمة المرور؟</a>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block btn-login">
+                        <i class="fas fa-sign-in-alt"></i>
+                        تسجيل الدخول
+                    </button>
+                    
+                    <div class="login-footer">
+                        <p>© 2023 نظام التبرعات المغربي. جميع الحقوق محفوظة.</p>
+                        <p>الإصدار 1.0.0</p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- التطبيق الرئيسي (مخفي في البداية) -->
+    <div class="app-container" id="app-container" style="display: none;">
+        <!-- شريط التنقل العلوي -->
+        <nav class="navbar">
+            <div class="navbar-left">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo-small">
+                    <i class="fas fa-hands-helping"></i>
+                    <span>التبرعات</span>
+                </div>
+            </div>
+            
+            <div class="navbar-center">
+                <div class="date-display" id="current-date"></div>
+            </div>
+            
+            <div class="navbar-right">
+                <div class="notifications">
+                    <button class="notification-btn" onclick="toggleNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-count" id="notification-count">0</span>
+                    </button>
+                    <div class="notification-dropdown" id="notification-dropdown">
+                        <div class="notification-header">
+                            <h4>الإشعارات</h4>
+                            <button class="mark-all-read" onclick="markAllNotificationsAsRead()">تحديد الكل كمقروء</button>
+                        </div>
+                        <div class="notification-list" id="notification-list">
+                            <!-- سيتم تعبئتها بالإشعارات -->
+                        </div>
+                        <div class="notification-footer">
+                            <a href="#" onclick="showAllNotifications()">عرض جميع الإشعارات</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="user-menu">
+                    <button class="user-btn" onclick="toggleUserMenu()">
+                        <div class="user-avatar">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <span class="user-name" id="user-name">المدير</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="user-dropdown" id="user-dropdown">
+                        <div class="user-info">
+                            <div class="user-avatar-large">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                            <div>
+                                <h4 id="user-full-name">مدير النظام</h4>
+                                <p id="user-email">admin@example.com</p>
+                                <p id="user-role">مدير عام</p>
+                            </div>
+                        </div>
+                        <div class="user-links">
+                            <a href="#" onclick="showProfile()">
+                                <i class="fas fa-user"></i>
+                                الملف الشخصي
+                            </a>
+                            <a href="#" onclick="showSettings()">
+                                <i class="fas fa-cog"></i>
+                                الإعدادات
+                            </a>
+                            <a href="#" onclick="showHelp()">
+                                <i class="fas fa-question-circle"></i>
+                                المساعدة
+                            </a>
+                        </div>
+                        <button class="btn btn-logout" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                            تسجيل الخروج
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- الشريط الجانبي -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-hands-helping"></i>
+                    <h2>نظام التبرعات</h2>
+                </div>
+                <button class="close-sidebar" onclick="toggleSidebar()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search" placeholder="بحث...">
+                <i class="fas fa-search"></i>
+            </div>
+            
+            <div class="sidebar-menu">
+                <div class="menu-section">
+                    <h3>الرئيسية</h3>
+                    <a href="#" class="menu-item active" onclick="showPage('dashboard')">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>لوحة التحكم</span>
+                        <div class="menu-badge" id="dashboard-badge"></div>
+                    </a>
+                </div>
+                
+                <div class="menu-section">
+                    <h3>الإدارة</h3>
+                    <a href="#" class="menu-item" onclick="showPage('donors')">
+                        <i class="fas fa-users"></i>
+                        <span>المتبرعين</span>
+                        <div class="menu-badge" id="donors-badge">0</div>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showPage('donations')">
+                        <i class="fas fa-donate"></i>
+                        <span>التبرعات</span>
+                        <div class="menu-badge" id="donations-badge">0</div>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showPage('patients')">
+                        <i class="fas fa-hand-holding-heart"></i>
+                        <span>المحتاجين</span>
+                        <div class="menu-badge" id="patients-badge">0</div>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showPage('admins')">
+                        <i class="fas fa-user-shield"></i>
+                        <span>المديرين</span>
+                        <div class="menu-badge" id="admins-badge">0</div>
+                    </a>
+                </div>
+                
+                <div class="menu-section">
+                    <h3>التبرعات الشهرية</h3>
+                    <a href="#" class="menu-item" onclick="showPage('monthly-donations')">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>المتابعة الشهرية</span>
+                        <div class="menu-badge badge-warning" id="overdue-badge">0</div>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showPage('recurring-donations')">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>التبرعات الدورية</span>
+                    </a>
+                </div>
+                
+                <div class="menu-section">
+                    <h3>التقارير</h3>
+                    <a href="#" class="menu-item" onclick="showPage('reports')">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>التقارير الإحصائية</span>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showPage('financial-reports')">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>التقارير المالية</span>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showPage('export')">
+                        <i class="fas fa-file-export"></i>
+                        <span>تصدير البيانات</span>
+                    </a>
+                </div>
+                
+                <div class="menu-section">
+                    <h3>الاقتراحات</h3>
+                    <a href="#" class="menu-item" onclick="showPage('suggestions')">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>اقتراحات الحالات</span>
+                        <div class="menu-badge badge-info" id="suggestions-badge">0</div>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showPage('add-suggestion')">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>اقتراح حالة جديدة</span>
+                    </a>
+                </div>
+                
+                <div class="menu-section">
+                    <h3>الإعدادات</h3>
+                    <a href="#" class="menu-item" onclick="showPage('settings')">
+                        <i class="fas fa-cogs"></i>
+                        <span>إعدادات النظام</span>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showPage('backup')">
+                        <i class="fas fa-database"></i>
+                        <span>النسخ الاحتياطي</span>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="system-status">
+                    <div class="status-indicator online"></div>
+                    <span>النظام متصل</span>
+                </div>
+                <button class="btn btn-primary btn-sm btn-block" onclick="processMonthlyDonations()">
+                    <i class="fas fa-sync-alt"></i>
+                    معالجة التبرعات الشهرية
+                </button>
+            </div>
+        </aside>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content" id="main-content">
+            <!-- شريط العنوان -->
+            <div class="content-header" id="content-header">
+                <h1 id="page-title">لوحة التحكم</h1>
+                <div class="breadcrumb" id="breadcrumb">
+                    <a href="#" onclick="showPage('dashboard')">الرئيسية</a>
+                    <i class="fas fa-chevron-left"></i>
+                    <span>لوحة التحكم</span>
+                </div>
+                <div class="header-actions" id="header-actions">
+                    <button class="btn btn-primary" onclick="refreshPage()">
+                        <i class="fas fa-sync-alt"></i>
+                        تحديث
+                    </button>
+                </div>
+            </div>
+
+            <!-- منطقة المحتوى الديناميكي -->
+            <div class="content-area" id="content-area">
+                <!-- سيتم تحميل المحتوى هنا -->
+            </div>
+
+            <!-- التذييل -->
+            <footer class="content-footer">
+                <div class="footer-content">
+                    <div class="footer-section">
+                        <h4>نظام التبرعات المغربي</h4>
+                        <p>منصة متكاملة لإدارة التبرعات الخيرية وتوزيعها على المحتاجين</p>
+                    </div>
+                    <div class="footer-section">
+                        <h4>روابط سريعة</h4>
+                        <a href="#" onclick="showPage('donors')">المتبرعين</a>
+                        <a href="#" onclick="showPage('patients')">المحتاجين</a>
+                        <a href="#" onclick="showPage('reports')">التقارير</a>
+                    </div>
+                    <div class="footer-section">
+                        <h4>الدعم</h4>
+                        <a href="#" onclick="showHelp()">المساعدة</a>
+                        <a href="#" onclick="showContact()">اتصل بنا</a>
+                        <a href="#" onclick="showAbout()">حول النظام</a>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <p>© 2023 نظام التبرعات المغربي. جميع الحقوق محفوظة.</p>
+                    <p>الإصدار 1.0.0 | آخر تحديث: <span id="last-update">2023-10-05</span></p>
+                </div>
+            </footer>
+        </main>
+
+        <!-- زر الإجراءات السريعة للجوال -->
+        <div class="floating-actions">
+            <button class="fab-main" onclick="toggleFAB()">
+                <i class="fas fa-plus"></i>
+            </button>
+            <div class="fab-menu">
+                <button class="fab-item" onclick="showPage('add-donation')" title="إضافة تبرع">
+                    <i class="fas fa-donate"></i>
+                </button>
+                <button class="fab-item" onclick="showPage('add-donor')" title="إضافة متبرع">
+                    <i class="fas fa-user-plus"></i>
+                </button>
+                <button class="fab-item" onclick="showPage('add-patient')" title="إضافة محتاج">
+                    <i class="fas fa-hand-holding-medical"></i>
+                </button>
+                <button class="fab-item" onclick="showPage('add-suggestion')" title="اقتراح حالة">
+                    <i class="fas fa-lightbulb"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- القوائم النمطية (Modals) -->
+    <!-- نموذج إضافة تبرع -->
+    <div class="modal" id="add-donation-modal">
+        <div class="modal-content">
+            <!-- سيتم تحميل المحتوى ديناميكياً -->
+        </div>
+    </div>
+
+    <!-- نموذج الإعدادات السريعة -->
+    <div class="modal" id="quick-settings-modal">
+        <div class="modal-content">
+            <!-- سيتم تحميل المحتوى ديناميكياً -->
+        </div>
+    </div>
+
+    <!-- التحميل المتقدم -->
+    <div class="loader-overlay" id="loader-overlay">
+        <div class="loader-content">
+            <div class="loader-spinner">
+                <div class="spinner"></div>
+            </div>
+            <p id="loader-message">جاري التحميل...</p>
+        </div>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ar.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/locale/ar.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script src="js/app.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/donors.js"></script>
+    <script src="js/donations.js"></script>
+    <script src="js/patients.js"></script>
+    <script src="js/admins.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/suggestions.js"></script>
+    <script src="js/utils.js"></script>
+    
+    <!-- Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(registration => {
+                    console.log('Service Worker registered with scope:', registration.scope);
+                })
+                .catch(error => {
+                    console.log('Service Worker registration failed:', error);
+                });
+        }
+    </script>
+</body>
+</html>
