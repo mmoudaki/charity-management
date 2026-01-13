@@ -11,7 +11,7 @@ RUN addgroup -g 1001 -S nginxgroup && \
 COPY . /usr/share/nginx/html/
 
 # نسخ ملف تهيئة Nginx
-COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
+COPY nginx.conf /etc/nginx/nginx.conf
 
 # تغيير ملكية الملفات
 RUN chown -R nginxuser:nginxgroup /usr/share/nginx/html && \

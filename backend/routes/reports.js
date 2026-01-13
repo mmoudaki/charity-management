@@ -455,7 +455,7 @@ router.get('/patients', async (req, res) => {
                 COUNT(CASE WHEN priority_level = 'high' THEN 1 END) as high_patients,
                 COUNT(CASE WHEN priority_level = 'medium' THEN 1 END) as medium_patients,
                 COUNT(CASE WHEN priority_level = 'low' THEN 1 END) as low_patients,
-[O                COUNT(CASE WHEN status = 'pending' THEN 1 END) as pending_patients,
+                COUNT(CASE WHEN status = 'pending' THEN 1 END) as pending_patients,
                 COUNT(CASE WHEN status = 'active' THEN 1 END) as active_patients,
                 COUNT(CASE WHEN status = 'helped' THEN 1 END) as helped_patients,
                 COUNT(CASE WHEN status = 'rejected' THEN 1 END) as rejected_patients,
@@ -493,7 +493,7 @@ router.get('/financial', async (req, res) => {
         
         if (start_date && end_date) {
             whereClause = 'WHERE donation_date BETWEEN ? AND ?';
-[I            params.push(start_date, end_date);
+            params.push(start_date, end_date);
         }
         
         // التبرعات حسب الشهر
@@ -561,7 +561,7 @@ router.get('/financial', async (req, res) => {
             LEFT JOIN donations d ON p.id = d.patient_id ${whereClause}
             WHERE p.status IN ('active', 'helped')
             GROUP BY p.id
-[O            HAVING total_received > 0
+            HAVING total_received > 0
             ORDER BY total_received DESC
             LIMIT 20
         `, params);

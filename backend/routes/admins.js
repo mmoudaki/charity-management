@@ -548,7 +548,7 @@ router.get('/:id/donations', async (req, res) => {
         `, [id, parseInt(limit), parseInt(offset)]);
         
         const [countResult] = await db.query(
-[O            'SELECT COUNT(*) as total FROM donations WHERE admin_id = ?',
+            'SELECT COUNT(*) as total FROM donations WHERE admin_id = ?',
             [id]
         );
         

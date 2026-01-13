@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - نظام إدارة التبرعات</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            direction: rtl;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar h2 {
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar nav a {
+            display: block;
+            padding: 12px 15px;
+            margin: 5px 0;
+            text-decoration: none;
+            color: #ecf0f1;
+            border-radius: 5px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .sidebar nav a:hover, .sidebar nav a.active {
+            background: #667eea;
+            padding-right: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #2c3e50;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info button {
+            padding: 10px 20px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .user-info button:hover {
+            background: #c0392b;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .card-label {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: right;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        tr:hover {
+            background: #f5f7fa;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+        }
+
+        .error {
+            background: #e74c3c;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .success {
+            background: #27ae60;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fas fa-chart-bar"></i> لوحة التحكم</h2>
+        <nav>
+            <a class="nav-link active" data-section="overview"><i class="fas fa-home"></i> نظرة عامة</a>
+            <a class="nav-link" data-section="donors"><i class="fas fa-users"></i> المتبرعون</a>
+            <a class="nav-link" data-section="patients"><i class="fas fa-hospital-user"></i> المستفيدون</a>
+            <a class="nav-link" data-section="donations"><i class="fas fa-hand-holding-heart"></i> التبرعات</a>
+            <a class="nav-link" data-section="reports"><i class="fas fa-file-chart-line"></i> التقارير</a>
+            <a class="nav-link" data-section="settings"><i class="fas fa-cog"></i> الإعدادات</a>
+            <hr style="margin: 20px 0; border: 1px solid #34495e;">
+            <a class="nav-link" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1 id="pageTitle">نظرة عامة</h1>
+            <div class="user-info">
+                <span id="userName">المستخدم</span>
+                <button id="logoutBtn2">تسجيل الخروج</button>
+            </div>
+        </div>
+
+        <!-- Overview Section -->
+        <div id="overview" class="content-section active">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3><i class="fas fa-users" style="color: #3498db;"></i> إجمالي المتبرعين</h3>
+                    <div class="card-value" id="totalDonors">0</div>
+                    <div class="card-label">متبرع نشط</div>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-hospital-user" style="color: #e74c3c;"></i> إجمالي المستفيدين</h3>
+                    <div class="card-value" id="totalPatients">0</div>
+                    <div class="card-label">حالة نشطة</div>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-hand-holding-heart" style="color: #27ae60;"></i> إجمالي التبرعات</h3>
+                    <div class="card-value" id="totalDonations">0</div>
+                    <div class="card-label">درهم مغربي</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Donors Section -->
+        <div id="donors" class="content-section">
+            <h2>المتبرعون</h2>
+            <div id="donorsTable" style="margin-top: 20px;"></div>
+        </div>
+
+        <!-- Patients Section -->
+        <div id="patients" class="content-section">
+            <h2>المستفيدون</h2>
+            <div id="patientsTable" style="margin-top: 20px;"></div>
+        </div>
+
+        <!-- Donations Section -->
+        <div id="donations" class="content-section">
+            <h2>التبرعات</h2>
+            <div id="donationsTable" style="margin-top: 20px;"></div>
+        </div>
+
+        <!-- Reports Section -->
+        <div id="reports" class="content-section">
+            <h2>التقارير</h2>
+            <p>قريباً...</p>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings" class="content-section">
+            <h2>الإعدادات</h2>
+            <p>قريباً...</p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+
+        // Check if logged in
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            if (!token || !user) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            const userData = JSON.parse(user);
+            document.getElementById('userName').textContent = userData.full_name || userData.name || 'المستخدم';
+        }
+
+        // Navigation
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const section = e.currentTarget.getAttribute('data-section');
+                if (section) {
+                    showSection(section);
+                }
+            });
+        });
+
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            
+            // Show selected section
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.classList.add('active');
+            }
+            
+            // Update nav active state
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`[data-section="${sectionId}"]`)?.classList.add('active');
+            
+            // Update page title
+            const titles = {
+                overview: 'نظرة عامة',
+                donors: 'المتبرعون',
+                patients: 'المستفيدون',
+                donations: 'التبرعات',
+                reports: 'التقارير',
+                settings: 'الإعدادات'
+            };
+            document.getElementById('pageTitle').textContent = titles[sectionId] || 'لوحة التحكم';
+            
+            // Load data if needed
+            if (sectionId === 'donors') loadDonors();
+            if (sectionId === 'patients') loadPatients();
+            if (sectionId === 'donations') loadDonations();
+            if (sectionId === 'overview') loadOverview();
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login.html';
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+        document.getElementById('logoutBtn2').addEventListener('click', logout);
+
+        // Load data functions
+        async function loadOverview() {
+            try {
+                const token = localStorage.getItem('token');
+                
+                const [donors, patients, donations] = await Promise.all([
+                    fetch(`${API_URL}/donors`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    }).then(r => r.json()),
+                    fetch(`${API_URL}/patients`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    }).then(r => r.json()),
+                    fetch(`${API_URL}/donations`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    }).then(r => r.json())
+                ]);
+                
+                document.getElementById('totalDonors').textContent = donors.length || 0;
+                document.getElementById('totalPatients').textContent = patients.length || 0;
+                const totalAmount = donations.reduce((sum, d) => sum + (d.amount || 0), 0);
+                document.getElementById('totalDonations').textContent = totalAmount.toLocaleString('ar-MA');
+            } catch (error) {
+                console.error('Error loading overview:', error);
+            }
+        }
+
+        async function loadDonors() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_URL}/donors`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const donors = await response.json();
+                
+                if (Array.isArray(donors)) {
+                    let html = '<table><tr><th>الاسم</th><th>البريد</th><th>الهاتف</th><th>النوع</th></tr>';
+                    donors.forEach(d => {
+                        html += `<tr><td>${d.full_name}</td><td>${d.email}</td><td>${d.phone}</td><td>${d.donor_type}</td></tr>`;
+                    });
+                    html += '</table>';
+                    document.getElementById('donorsTable').innerHTML = html;
+                }
+            } catch (error) {
+                console.error('Error loading donors:', error);
+            }
+        }
+
+        async function loadPatients() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_URL}/patients`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const patients = await response.json();
+                
+                if (Array.isArray(patients)) {
+                    let html = '<table><tr><th>الاسم</th><th>العنوان</th><th>الأولوية</th><th>الحالة</th></tr>';
+                    patients.forEach(p => {
+                        html += `<tr><td>${p.full_name}</td><td>${p.city || '-'}</td><td>${p.priority_level}</td><td>${p.status}</td></tr>`;
+                    });
+                    html += '</table>';
+                    document.getElementById('patientsTable').innerHTML = html;
+                }
+            } catch (error) {
+                console.error('Error loading patients:', error);
+            }
+        }
+
+        async function loadDonations() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_URL}/donations`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const donations = await response.json();
+                
+                if (Array.isArray(donations)) {
+                    let html = '<table><tr><th>المتبرع</th><th>المبلغ</th><th>النوع</th><th>التاريخ</th></tr>';
+                    donations.forEach(d => {
+                        const date = new Date(d.donation_date).toLocaleDateString('ar-MA');
+                        html += `<tr><td>${d.donor_name || '-'}</td><td>${d.amount} د.م</td><td>${d.donation_type}</td><td>${date}</td></tr>`;
+                    });
+                    html += '</table>';
+                    document.getElementById('donationsTable').innerHTML = html;
+                }
+            } catch (error) {
+                console.error('Error loading donations:', error);
+            }
+        }
+
+        // Initialize
+        checkAuth();
+        loadOverview();
+    </script>
+</body>
+</html>

@@ -9,17 +9,17 @@ RUN apk add --no-cache python3 make g++
 COPY package*.json ./
 
 # تثبيت التبعيات
-RUN npm ci --only=production
+RUN npm install --production
 
 # نسخ باقي ملفات التطبيق
 COPY . .
 
 # إنشاء مستخدم غير root للأمان
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S nodejs -u 1001 && \
-    chown -R nodejs:nodejs /app
+# RUN addgroup -g 1001 -S nodejs && \
+#     adduser -S nodejs -u 1001 && \
+#     chown -R nodejs:nodejs /app
 
-USER nodejs
+# USER nodejs
 
 # فتح المنفذ
 EXPOSE 3000

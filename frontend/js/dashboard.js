@@ -431,6 +431,474 @@ function createModal() {
     return modal;
 }
 
+// ===== إدارة المرضى =====
+let currentPatientPage = 1;
+let totalPatientPages = 1;
+let patientsData = [];
+
+async function loadPatients() {
+    try {
+        app.showLoader('جاري تحميل بيانات المرضى...');
+        
+        const search = document.getElementById('search-patient')?.value || '';
+        const city = document.getElementById('filter-city')?.value || '';
+        const status = document.getElementById('filter-status')?.value || '';
+        const priority = document.getElementById('filter-priority')?.value || '';
+        
+        const queryParams = new URLSearchParams({
+            page: currentPatientPage,
+            limit: 10,
+            search: search,
+            city: city,
+            status: status,
+            priority: priority,
+            sort_by: 'created_at',
+            sort_order: 'DESC'
+        }).toString();
+        
+        const data = await app.fetchData(`/patients?${queryParams}`);
+        patientsData = data.data;
+        totalPatientPages = data.pagination?.totalPages || 1;
+        
+        updatePatientsTable();
+        updatePatientPagination();
+        
+    } catch (error) {
+        console.error('Error loading patients:', error);
+        app.showToast('فشل تحميل بيانات المرضى', 'error');
+    } finally {
+        app.hideLoader();
+    }
+}
+
+function updatePatientsTable() {
+    const tbody = document.getElementById('patients-table-body');
+    
+    if (!patientsData || patientsData.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="9" class="text-center py-4">
+                    <div class="text-muted">
+                        <i class="fas fa-procedures fa-2x mb-3"></i>
+                        <p>لا توجد بيانات للمرضى</p>
+                    </div>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    let html = '';
+    patientsData.forEach((patient, index) => {
+        const rowNumber = (currentPatientPage - 1) * 10 + index + 1;
+        
+        html += `
+            <tr>
+                <td>${rowNumber}</td>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <div class="avatar-sm bg-success rounded-circle d-flex align-items-center justify-content-center me-2">
+                            <i class="fas fa-procedures text-white"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0">${patient.full_name}</h6>
+                            <small class="text-muted">${patient.gender || ''} - ${patient.age || ''} سنة</small>
+                        </div>
+                    </div>
+                </td>
+                <td>${patient.phone || '-'}</td>
+                <td>${patient.city || '-'}</td>
+                <td>${patient.disease || '-'}</td>
+                <td>${patient.priority_level || '-'}</td>
+                <td>
+                    <span class="badge ${getPatientStatusBadgeClass(patient.status)}">
+                        ${patient.status_text || patient.status}
+                    </span>
+                </td>
+                <td>
+                    <div class="table-actions">
+                        <button class="action-btn view" title="عرض التفاصيل" onclick="viewPatientDetails(${patient.id})">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="action-btn edit" title="تعديل" onclick="editPatient(${patient.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn delete" title="حذف" onclick="deletePatient(${patient.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+    
+    tbody.innerHTML = html;
+}
+
+function updatePatientPagination() {
+    const pagination = document.getElementById('patients-pagination');
+    
+    if (totalPatientPages <= 1) {
+        pagination.innerHTML = '';
+        return;
+    }
+    
+    let html = '';
+    
+    // زر السابق
+    html += `
+        <li class="page-item ${currentPatientPage === 1 ? 'disabled' : ''}">
+            <a class="page-link" href="#" onclick="changePatientPage(${currentPatientPage - 1})">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        </li>
+    `;
+    
+    // أرقام الصفحات
+    const maxVisiblePages = 5;
+    let startPage = Math.max(1, currentPatientPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(totalPatientPages, startPage + maxVisiblePages - 1);
+    
+    if (endPage - startPage + 1 < maxVisiblePages) {
+        startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+    
+    for (let i = startPage; i <= endPage; i++) {
+        html += `
+            <li class="page-item ${i === currentPatientPage ? 'active' : ''}">
+                <a class="page-link" href="#" onclick="changePatientPage(${i})">${i}</a>
+            </li>
+        `;
+    }
+    
+    // زر التالي
+    html += `
+        <li class="page-item ${currentPatientPage === totalPatientPages ? 'disabled' : ''}">
+            <a class="page-link" href="#" onclick="changePatientPage(${currentPatientPage + 1})">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+        </li>
+    `;
+    
+    pagination.innerHTML = html;
+}
+
+function changePatientPage(page) {
+    if (page < 1 || page > totalPatientPages || page === currentPatientPage) return;
+    
+    currentPatientPage = page;
+    loadPatients();
+}
+
+function getPatientStatusBadgeClass(status) {
+    switch (status) {
+        case 'active': return 'bg-success';
+        case 'inactive': return 'bg-secondary';
+        case 'pending': return 'bg-warning';
+        case 'helped': return 'bg-info';
+        case 'rejected': return 'bg-danger';
+        default: return 'bg-secondary';
+    }
+}
+
+async function viewPatientDetails(patientId) {
+    try {
+        app.showLoader('جاري تحميل بيانات المريض...');
+        
+        const data = await app.fetchData(`/patients/${patientId}`);
+        showPatientModal(data.data, 'view');
+        
+    } catch (error) {
+        console.error('Error viewing patient:', error);
+        app.showToast('فشل تحميل بيانات المريض', 'error');
+    } finally {
+        app.hideLoader();
+    }
+}
+
+async function editPatient(patientId) {
+    try {
+        app.showLoader('جاري تحميل بيانات المريض...');
+        
+        const data = await app.fetchData(`/patients/${patientId}`);
+        showPatientModal(data.data, 'edit');
+        
+    } catch (error) {
+        console.error('Error editing patient:', error);
+        app.showToast('فشل تحميل بيانات المريض', 'error');
+    } finally {
+        app.hideLoader();
+    }
+}
+
+async function deletePatient(patientId) {
+    if (!confirm('هل أنت متأكد من حذف هذا المريض؟')) {
+        return;
+    }
+    
+    try {
+        app.showLoader('جاري حذف المريض...');
+        
+        await app.deleteData(`/patients/${patientId}`);
+        
+        app.showToast('تم حذف المريض بنجاح', 'success');
+        loadPatients(); // إعادة تحميل القائمة
+        
+    } catch (error) {
+        console.error('Error deleting patient:', error);
+        app.showToast(error.message || 'فشل حذف المريض', 'error');
+    } finally {
+        app.hideLoader();
+    }
+}
+
+function showPatientModal(patientData, mode = 'view') {
+    const modalTitle = mode === 'view' ? 'عرض بيانات المريض' : 
+                      mode === 'edit' ? 'تعديل بيانات المريض' : 'إضافة مريض جديد';
+    
+    const isViewMode = mode === 'view';
+    const patient = patientData || {};
+    
+    const modalContent = `
+        <div class="modal-header">
+            <h3>${modalTitle}</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="patient-form" onsubmit="handlePatientSubmit(event, ${mode === 'edit' ? patient.id : 'null'})">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="full_name">اسم المريض *</label>
+                        <input type="text" id="full_name" class="form-control" 
+                               value="${patient.full_name || ''}" 
+                               ${isViewMode ? 'readonly' : 'required'}>
+                    </div>
+                    <div class="form-group">
+                        <label for="age">العمر *</label>
+                        <input type="number" id="age" class="form-control" 
+                               value="${patient.age || ''}" 
+                               ${isViewMode ? 'readonly' : 'required'} min="1">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gender">الجنس *</label>
+                        <select id="gender" class="form-control" ${isViewMode ? 'disabled' : 'required'}>
+                            <option value="">اختر الجنس</option>
+                            <option value="male" ${patient.gender === 'male' ? 'selected' : ''}>ذكر</option>
+                            <option value="female" ${patient.gender === 'female' ? 'selected' : ''}>أنثى</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">رقم الهاتف *</label>
+                        <input type="tel" id="phone" class="form-control" 
+                               value="${patient.phone || ''}" 
+                               ${isViewMode ? 'readonly' : 'required'}>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="city">المدينة *</label>
+                        <select id="city" class="form-control" ${isViewMode ? 'disabled' : 'required'}>
+                            <option value="">اختر المدينة</option>
+                            <option value="الدار البيضاء" ${patient.city === 'الدار البيضاء' ? 'selected' : ''}>الدار البيضاء</option>
+                            <option value="الرباط" ${patient.city === 'الرباط' ? 'selected' : ''}>الرباط</option>
+                            <option value="فاس" ${patient.city === 'فاس' ? 'selected' : ''}>فاس</option>
+                            <option value="مراكش" ${patient.city === 'مراكش' ? 'selected' : ''}>مراكش</option>
+                            <option value="طنجة" ${patient.city === 'طنجة' ? 'selected' : ''}>طنجة</option>
+                            <option value="أخرى" ${patient.city && !['الدار البيضاء', 'الرباط', 'فاس', 'مراكش', 'طنجة'].includes(patient.city) ? 'selected' : ''}>أخرى</option>
+                        </select>
+                        ${patient.city && !['الدار البيضاء', 'الرباط', 'فاس', 'مراكش', 'طنجة', 'أخرى'].includes(patient.city) ? 
+                            `<input type="text" id="other_city" class="form-control mt-2" value="${patient.city}" ${isViewMode ? 'readonly' : ''} placeholder="اسم المدينة">` : ''}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="disease">المرض</label>
+                    <input type="text" id="disease" class="form-control" 
+                           value="${patient.disease || ''}" 
+                           ${isViewMode ? 'readonly' : ''}>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="priority_level">مستوى الأولوية</label>
+                        <select id="priority_level" class="form-control" ${isViewMode ? 'disabled' : ''}>
+                            <option value="urgent" ${patient.priority_level === 'urgent' ? 'selected' : ''}>عاجل</option>
+                            <option value="high" ${patient.priority_level === 'high' ? 'selected' : ''}>مرتفع</option>
+                            <option value="medium" ${patient.priority_level === 'medium' ? 'selected' : ''}>متوسط</option>
+                            <option value="low" ${patient.priority_level === 'low' ? 'selected' : ''}>منخفض</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="status">حالة المريض</label>
+                        <select id="status" class="form-control">
+                            <option value="active" ${patient.status === 'active' ? 'selected' : ''}>نشط</option>
+                            <option value="inactive" ${patient.status === 'inactive' ? 'selected' : ''}>غير نشط</option>
+                            <option value="pending" ${patient.status === 'pending' ? 'selected' : ''}>قيد الانتظار</option>
+                            <option value="helped" ${patient.status === 'helped' ? 'selected' : ''}>تمت المساعدة</option>
+                            <option value="rejected" ${patient.status === 'rejected' ? 'selected' : ''}>مرفوض</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes">ملاحظات</label>
+                    <textarea id="notes" class="form-control" rows="3" 
+                              ${isViewMode ? 'readonly' : ''}>${patient.notes || ''}</textarea>
+                </div>
+                
+                ${!isViewMode ? `
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">إلغاء</button>
+                        <button type="submit" class="btn btn-primary">
+                            ${mode === 'edit' ? 'حفظ التغييرات' : 'إضافة مريض'}
+                        </button>
+                    </div>
+                ` : ''}
+            </form>
+        </div>
+    `;
+    
+    showModal(modalContent);
+}
+
+async function handlePatientSubmit(event, patientId = null) {
+    event.preventDefault();
+    
+    const formData = {
+        full_name: document.getElementById('full_name').value,
+        age: parseInt(document.getElementById('age').value) || 0,
+        gender: document.getElementById('gender').value,
+        phone: document.getElementById('phone').value,
+        city: document.getElementById('city').value === 'أخرى' ? 
+              document.getElementById('other_city')?.value || '' : 
+              document.getElementById('city').value,
+        disease: document.getElementById('disease').value,
+        priority_level: document.getElementById('priority_level').value,
+        status: document.getElementById('status')?.value || 'active',
+        notes: document.getElementById('notes').value
+    };
+    
+    try {
+        app.showLoader(patientId ? 'جاري تحديث بيانات المريض...' : 'جاري إضافة المريض...');
+        
+        let result;
+        if (patientId) {
+            result = await app.putData(`/patients/${patientId}`, formData);
+        } else {
+            result = await app.postData('/patients', formData);
+        }
+        
+        app.showToast(result.message || 'تم الحفظ بنجاح', 'success');
+        closeModal();
+        loadPatients(); // إعادة تحميل القائمة
+        
+    } catch (error) {
+        console.error('Error saving patient:', error);
+        app.showToast(error.message || 'فشل حفظ البيانات', 'error');
+    } finally {
+        app.hideLoader();
+    }
+}
+
+function showAddPatientModal() {
+    showPatientModal(null, 'add');
+}
+
+function addFilterOptions() {
+    // Add dropdowns for priority_level and status filters
+    const priorityFilter = document.createElement('select');
+    priorityFilter.id = 'filter-priority';
+    priorityFilter.innerHTML = `
+        <option value="">كل المستويات</option>
+        <option value="urgent">عاجل</option>
+        <option value="high">مرتفع</option>
+        <option value="medium">متوسط</option>
+        <option value="low">منخفض</option>
+    `;
+
+    const statusFilter = document.createElement('select');
+    statusFilter.id = 'filter-status';
+    statusFilter.innerHTML = `
+        <option value="">كل الحالات</option>
+        <option value="active">نشط</option>
+        <option value="pending">قيد الانتظار</option>
+        <option value="helped">تمت المساعدة</option>
+        <option value="rejected">مرفوض</option>
+    `;
+
+    document.getElementById('filters-container').appendChild(priorityFilter);
+    document.getElementById('filters-container').appendChild(statusFilter);
+}
+
+addFilterOptions();
+
+// Adding responsive design and interactive charts
+function initializeCharts() {
+    const ctx = document.getElementById('donationsChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['January', 'February', 'March', 'April', 'May'],
+            datasets: [{
+                label: 'Monthly Donations',
+                data: [1200, 1900, 3000, 5000, 2000],
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title: {
+                    display: true,
+                    text: 'Donations Overview'
+                }
+            }
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initializeCharts();
+});
+
+// Adding advanced filters and live updates
+function applyFilters() {
+    const priorityFilter = document.getElementById('filter-priority').value;
+    const statusFilter = document.getElementById('filter-status').value;
+
+    // Fetch filtered data
+    fetch(`/api/patients?priority=${priorityFilter}&status=${statusFilter}`)
+        .then(response => response.json())
+        .then(data => {
+            updateDashboard(data);
+        })
+        .catch(error => console.error('Error applying filters:', error));
+}
+
+function updateDashboard(data) {
+    // Update the dashboard with new data
+    const dashboardContainer = document.getElementById('dashboard-container');
+    dashboardContainer.innerHTML = '';
+
+    data.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'dashboard-item';
+        div.innerHTML = `<h3>${item.name}</h3><p>${item.details}</p>`;
+        dashboardContainer.appendChild(div);
+    });
+}
+
+document.getElementById('apply-filters-btn').addEventListener('click', applyFilters);
+
 // تصدير دوال للاستخدام من HTML
 window.loadDonors = loadDonors;
 window.changePage = changePage;
@@ -439,3 +907,9 @@ window.editDonor = editDonor;
 window.deleteDonor = deleteDonor;
 window.showAddDonorModal = showAddDonorModal;
 window.closeModal = closeModal;
+window.loadPatients = loadPatients;
+window.changePatientPage = changePatientPage;
+window.viewPatientDetails = viewPatientDetails;
+window.editPatient = editPatient;
+window.deletePatient = deletePatient;
+window.showAddPatientModal = showAddPatientModal;

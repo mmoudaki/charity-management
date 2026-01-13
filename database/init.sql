@@ -226,7 +226,7 @@ DELIMITER ;
 DELIMITER $$
 CREATE TRIGGER update_patient_total_after_donation
 AFTER INSERT ON donations
-FOR EACH RANG
+FOR EACH ROW
 BEGIN
     IF NEW.patient_id IS NOT NULL THEN
         UPDATE patients 
@@ -269,7 +269,7 @@ DELIMITER ;
 
 -- إدخال مدير عام
 INSERT INTO admins (full_name, email, password, phone, role) VALUES
-('المدير العام', 'admin@donation.ma', '$2b$10$YourHashedPasswordHere', '0612345678', 'super_admin');
+('المدير العام', 'admin@donation.ma', '$2b$10$wSZrB8gKnWb1gkEvVUH13e9lZLwMxlZyqJZNSWqFo.UZxPEKkB5y6', '0612345678', 'super_admin');
 
 -- إدخال متبرعين نموذجيين
 INSERT INTO donors (full_name, email, phone, city, donor_type, monthly_donation, donation_status) VALUES

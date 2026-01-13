@@ -827,3 +827,9 @@ function toggleFAB() {
     const fabMenu = document.querySelector('.fab-menu');
     fabMenu?.classList.toggle('show');
 }
+
+// ===== تهيئة التطبيق =====
+let app;
+document.addEventListener('DOMContentLoaded', () => {
+    app = new DonationSystemApp();
+});

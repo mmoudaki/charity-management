@@ -2,6 +2,108 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام التبرعات المغربي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { background: #f5f7fa; }
+        .login-container { max-width: 400px; margin: 50px auto; padding: 30px; background: white; border-radius: 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .logo { text-align: center; margin-bottom: 30px; }
+        .logo i { font-size: 48px; color: #2c5f2d; }
+        .logo h1 { color: #2c5f2d; margin: 10px 0; font-size: 24px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 6px; font-family: Tajawal, sans-serif; font-size: 14px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; margin: 20px 0; background: #2c5f2d; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-family: Tajawal, sans-serif; }
+        button:hover { background: #1e4720; }
+        .error { color: #dc3545; margin: 10px 0; }
+        .success { color: #28a745; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <i class="fas fa-hands-helping"></i>
+            <h1>نظام التبرعات المغربي</h1>
+            <p style="color: #6c757d; margin: 0;">منصة متكاملة لإدارة التبرعات الخيرية</p>
+        </div>
+        
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div>
+                <label style="display: block; margin-bottom: 5px; color: #212529; font-weight: 500;">البريد الإلكتروني</label>
+                <input type="email" id="email" required placeholder="admin@donation.ma">
+            </div>
+            
+            <div>
+                <label style="display: block; margin-bottom: 5px; color: #212529; font-weight: 500;">كلمة المرور</label>
+                <input type="password" id="password" required placeholder="أدخل كلمة المرور">
+            </div>
+            
+            <div id="message"></div>
+            
+            <button type="submit">تسجيل الدخول</button>
+        </form>
+        
+        <div style="text-align: center; color: #6c757d; font-size: 12px; margin-top: 20px;">
+            <p>© 2023 نظام التبرعات المغربي - الإصدار 1.0.0</p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.location.hostname === 'localhost' ? 'http://localhost:3000/api' : '/api';
+        
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const messageDiv = document.getElementById('message');
+            
+            messageDiv.innerHTML = '<p style="color: #17a2b8;">جاري التحقق...</p>';
+            
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    messageDiv.innerHTML = `<p class="error">❌ ${data.error || 'فشل تسجيل الدخول'}</p>`;
+                    return;
+                }
+                
+                if (data.token) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.admin));
+                    messageDiv.innerHTML = '<p class="success">✅ تم تسجيل الدخول بنجاح! إعادة التوجيه...</p>';
+                    setTimeout(() => {
+                        window.location.href = '/dashboard';
+                    }, 1000);
+                } else {
+                    messageDiv.innerHTML = '<p class="error">❌ حدث خطأ في الخادم</p>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                messageDiv.innerHTML = `<p class="error">❌ خطأ في الاتصال: ${error.message}</p>`;
+            }
+        }
+        
+        // Check if already logged in
+        window.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            if (token) {
+                window.location.href = '/dashboard';
+            }
+            console.log('✅ Login page loaded successfully');
+            console.log('API URL:', API_URL);
+        });
+    </script>
+</body>
+</html>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <meta name="description" content="نظام إدارة التبرعات المغربي - نظام متكامل لإدارة التبرعات الخيرية">
     <meta name="keywords" content="تبرعات, خيرية, مغربي, إدارة, محتاجين, متبرعين">
@@ -26,22 +128,12 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" href="css/style.css">
     
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
-    
-    <!-- PWA Manifest -->
+    <!-- PWA -->
     <link rel="manifest" href="manifest.json">
-    
-    <!-- Apple Touch Icon -->
-    <link rel="apple-touch-icon" href="assets/icon-192x192.png">
-    
-    <!-- Theme Color -->
-    <meta name="theme-color" content="#2c5f2d">
-    
-    <!-- iOS Meta Tags -->
+    <meta name="theme-color" content="#2c3e50">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="التبرعات المغربي">
 </head>
 <body>
     <!-- شاشة التحميل -->
