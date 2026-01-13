@@ -3,75 +3,76 @@ version: '3.8'
 services:
   mysql:
     image: mysql:8.0
-    container_name: donation_mysql
+    container_name: charity_mysql
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: donation_db
-      MYSQL_USER: donation_user
-      MYSQL_PASSWORD: donation_pass
+      MYSQL_DATABASE: charity_db
+      MYSQL_USER: charity_user
+      MYSQL_PASSWORD: charity_pass
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
-      - donation_network
+      - charity_network
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       timeout: 20s
       retries: 10
-    command: --default-authentication-plugin=mysql_native_password
 
   backend:
     build: ./backend
-    container_name: donation_backend
+    container_name: charity_backend
     ports:
       - "3000:3000"
     environment:
+      NODE_ENV: production
       DB_HOST: mysql
-      DB_USER: donation_user
-      DB_PASSWORD: donation_pass
-      DB_NAME: donation_db
-      JWT_SECRET: your_jwt_secret_key_change_in_production
-      NODE_ENV: development
+      DB_USER: charity_user
+      DB_PASSWORD: charity_pass
+      DB_NAME: charity_db
+      DB_PORT: 3306
+      JWT_SECRET: your_super_secret_jwt_key_change_in_production
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
     depends_on:
       mysql:
         condition: service_healthy
     networks:
-      - donation_network
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
+      - charity_network
     restart: unless-stopped
 
   frontend:
     build: ./frontend
-    container_name: donation_frontend
+    container_name: charity_frontend
     ports:
       - "80:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html
     depends_on:
       - backend
     networks:
-      - donation_network
+      - charity_network
     restart: unless-stopped
 
   phpmyadmin:
     image: phpmyadmin/phpmyadmin
-    container_name: donation_phpmyadmin
+    container_name: charity_phpmyadmin
     environment:
       PMA_HOST: mysql
       PMA_PORT: 3306
-      UPLOAD_LIMIT: 50M
+      PMA_ARBITRARY: 1
     ports:
       - "8080:80"
     depends_on:
       - mysql
     networks:
-      - donation_network
-    restart: unless-stopped
+      - charity_network
 
 networks:
-  donation_network:
+  charity_network:
     driver: bridge
 
 volumes:

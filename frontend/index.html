@@ -3,531 +3,987 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام التبرعات المغربي</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-    <style>
-        body { background: #f5f7fa; }
-        .login-container { max-width: 400px; margin: 50px auto; padding: 30px; background: white; border-radius: 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-        .logo { text-align: center; margin-bottom: 30px; }
-        .logo i { font-size: 48px; color: #2c5f2d; }
-        .logo h1 { color: #2c5f2d; margin: 10px 0; font-size: 24px; }
-        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 6px; font-family: Tajawal, sans-serif; font-size: 14px; box-sizing: border-box; }
-        button { width: 100%; padding: 12px; margin: 20px 0; background: #2c5f2d; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-family: Tajawal, sans-serif; }
-        button:hover { background: #1e4720; }
-        .error { color: #dc3545; margin: 10px 0; }
-        .success { color: #28a745; margin: 10px 0; }
-    </style>
-</head>
-<body>
-    <div class="login-container">
-        <div class="logo">
-            <i class="fas fa-hands-helping"></i>
-            <h1>نظام التبرعات المغربي</h1>
-            <p style="color: #6c757d; margin: 0;">منصة متكاملة لإدارة التبرعات الخيرية</p>
-        </div>
-        
-        <form id="loginForm" onsubmit="handleLogin(event)">
-            <div>
-                <label style="display: block; margin-bottom: 5px; color: #212529; font-weight: 500;">البريد الإلكتروني</label>
-                <input type="email" id="email" required placeholder="admin@donation.ma">
-            </div>
-            
-            <div>
-                <label style="display: block; margin-bottom: 5px; color: #212529; font-weight: 500;">كلمة المرور</label>
-                <input type="password" id="password" required placeholder="أدخل كلمة المرور">
-            </div>
-            
-            <div id="message"></div>
-            
-            <button type="submit">تسجيل الدخول</button>
-        </form>
-        
-        <div style="text-align: center; color: #6c757d; font-size: 12px; margin-top: 20px;">
-            <p>© 2023 نظام التبرعات المغربي - الإصدار 1.0.0</p>
-        </div>
-    </div>
-
-    <script>
-        const API_URL = window.location.hostname === 'localhost' ? 'http://localhost:3000/api' : '/api';
-        
-        async function handleLogin(event) {
-            event.preventDefault();
-            
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
-            const messageDiv = document.getElementById('message');
-            
-            messageDiv.innerHTML = '<p style="color: #17a2b8;">جاري التحقق...</p>';
-            
-            try {
-                const response = await fetch(`${API_URL}/login`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password })
-                });
-                
-                const data = await response.json();
-                
-                if (!response.ok) {
-                    messageDiv.innerHTML = `<p class="error">❌ ${data.error || 'فشل تسجيل الدخول'}</p>`;
-                    return;
-                }
-                
-                if (data.token) {
-                    localStorage.setItem('token', data.token);
-                    localStorage.setItem('user', JSON.stringify(data.admin));
-                    messageDiv.innerHTML = '<p class="success">✅ تم تسجيل الدخول بنجاح! إعادة التوجيه...</p>';
-                    setTimeout(() => {
-                        window.location.href = '/dashboard';
-                    }, 1000);
-                } else {
-                    messageDiv.innerHTML = '<p class="error">❌ حدث خطأ في الخادم</p>';
-                }
-            } catch (error) {
-                console.error('Error:', error);
-                messageDiv.innerHTML = `<p class="error">❌ خطأ في الاتصال: ${error.message}</p>`;
-            }
-        }
-        
-        // Check if already logged in
-        window.addEventListener('DOMContentLoaded', () => {
-            const token = localStorage.getItem('token');
-            if (token) {
-                window.location.href = '/dashboard';
-            }
-            console.log('✅ Login page loaded successfully');
-            console.log('API URL:', API_URL);
-        });
-    </script>
-</body>
-</html>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-    <meta name="description" content="نظام إدارة التبرعات المغربي - نظام متكامل لإدارة التبرعات الخيرية">
-    <meta name="keywords" content="تبرعات, خيرية, مغربي, إدارة, محتاجين, متبرعين">
-    <meta name="author" content="نظام التبرعات المغربي">
-    <title>نظام التبرعات المغربي</title>
+    <meta name="description" content="نظام إدارة التبرعات المغربي - منصة متكاملة لإدارة التبرعات والمحتاجين">
+    <title>نظام إدارة التبرعات المغربي 🕌</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
     
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
     
     <!-- Chart.js -->
-    <link href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
-    <!-- Flatpickr -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    
-    <!-- Toastr -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
-    
-    <!-- Custom CSS -->
+    <!-- CSS -->
     <link rel="stylesheet" href="css/style.css">
-    
-    <!-- PWA -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#2c3e50">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-    <!-- شاشة التحميل -->
-    <div class="loading-screen" id="loading-screen">
-        <div class="loading-content">
-            <div class="spinner">
-                <i class="fas fa-hands-helping"></i>
+    <!-- شريط التنقل العلوي -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- الشعار -->
+            <div class="nav-brand">
+                <div class="logo">
+                    <i class="fas fa-hands-helping"></i>
+                    <span>نظام التبرعات المغربي</span>
+                </div>
             </div>
-            <h2>نظام التبرعات المغربي</h2>
-            <p>جاري تحميل التطبيق...</p>
+            
+            <!-- عناصر التنقل -->
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="#dashboard" class="nav-link active"><i class="fas fa-tachometer-alt"></i> لوحة التحكم</a></li>
+                <li><a href="#donors" class="nav-link"><i class="fas fa-users"></i> المتبرعين</a></li>
+                <li><a href="#donations" class="nav-link"><i class="fas fa-donate"></i> التبرعات</a></li>
+                <li><a href="#patients" class="nav-link"><i class="fas fa-heart"></i> المحتاجين</a></li>
+                <li><a href="#reports" class="nav-link"><i class="fas fa-chart-bar"></i> التقارير</a></li>
+                <li><a href="#suggestions" class="nav-link"><i class="fas fa-lightbulb"></i> اقتراح الحالات</a></li>
+                <li class="nav-divider"></li>
+                <li><a href="#admins" class="nav-link"><i class="fas fa-user-shield"></i> المديرين</a></li>
+                <li><a href="#settings" class="nav-link"><i class="fas fa-cog"></i> الإعدادات</a></li>
+            </ul>
+            
+            <!-- معلومات المستخدم -->
+            <div class="nav-user">
+                <div class="user-info">
+                    <img src="assets/avatar.png" alt="صورة المستخدم" class="user-avatar">
+                    <div class="user-details">
+                        <span class="user-name" id="userName">جاري التحميل...</span>
+                        <span class="user-role" id="userRole">مدير</span>
+                    </div>
+                    <button class="logout-btn" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- زر القائمة المتنقلة -->
+            <button class="mobile-toggle" id="mobileToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content">
+        <!-- لوحة التحكم -->
+        <section id="dashboard" class="page active">
+            <div class="page-header">
+                <h1><i class="fas fa-tachometer-alt"></i> لوحة التحكم</h1>
+                <p class="page-subtitle">نظرة عامة على إحصائيات النظام</p>
+            </div>
+            
+            <!-- بطاقات الإحصائيات السريعة -->
+            <div class="stats-grid">
+                <div class="stat-card primary">
+                    <div class="stat-icon">
+                        <i class="fas fa-donate"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalDonations">0</h3>
+                        <p>إجمالي التبرعات</p>
+                    </div>
+                    <div class="stat-trend">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>12%</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card success">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalDonors">0</h3>
+                        <p>إجمالي المتبرعين</p>
+                    </div>
+                    <div class="stat-trend">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>8%</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card warning">
+                    <div class="stat-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalPatients">0</h3>
+                        <p>إجمالي المحتاجين</p>
+                    </div>
+                    <div class="stat-trend">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>15%</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card danger">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="urgentCases">0</h3>
+                        <p>حالات عاجلة</p>
+                    </div>
+                    <div class="stat-trend">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>5%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- الرسوم البيانية والفلاتر -->
+            <div class="dashboard-grid">
+                <!-- رسم بياني للتبرعات الشهرية -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> التبرعات الشهرية</h3>
+                        <div class="card-actions">
+                            <select id="monthFilter" class="filter-select">
+                                <option value="6">آخر 6 أشهر</option>
+                                <option value="12">آخر سنة</option>
+                                <option value="24">آخر سنتين</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="monthlyChart" height="250"></canvas>
+                    </div>
+                </div>
+                
+                <!-- توزيع التبرعات حسب النوع -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-pie"></i> توزيع التبرعات</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="donationTypeChart" height="250"></canvas>
+                    </div>
+                </div>
+                
+                <!-- أحدث التبرعات -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-history"></i> أحدث التبرعات</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>التاريخ</th>
+                                        <th>المتبرع</th>
+                                        <th>المبلغ</th>
+                                        <th>الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentDonations">
+                                    <!-- سيتم تعبئتها جافاسكريبت -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- الحالات العاجلة -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-exclamation-circle"></i> الحالات العاجلة</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="urgent-cases-list" id="urgentCasesList">
+                            <!-- سيتم تعبئتها جافاسكريبت -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة المتبرعين -->
+        <section id="donors" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-users"></i> إدارة المتبرعين</h1>
+                <p class="page-subtitle">إدارة وتتبع المتبرعين في النظام</p>
+            </div>
+            
+            <!-- شريط الإجراءات -->
+            <div class="action-bar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="donorSearch" placeholder="ابحث عن متبرع...">
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="addDonorBtn">
+                        <i class="fas fa-plus"></i> إضافة متبرع
+                    </button>
+                    <button class="btn btn-secondary" id="exportDonorsBtn">
+                        <i class="fas fa-download"></i> تصدير
+                    </button>
+                    <button class="btn btn-info" id="filterDonorsBtn">
+                        <i class="fas fa-filter"></i> فلترة
+                    </button>
+                </div>
+            </div>
+            
+            <!-- فلاتر متقدمة -->
+            <div class="advanced-filters" id="donorFilters" style="display: none;">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>المدينة:</label>
+                        <select id="filterCity" class="filter-select">
+                            <option value="">جميع المدن</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>نوع المتبرع:</label>
+                        <select id="filterDonorType" class="filter-select">
+                            <option value="">جميع الأنواع</option>
+                            <option value="individual">فرد</option>
+                            <option value="company">شركة</option>
+                            <option value="monthly">شهري</option>
+                            <option value="once">مرة واحدة</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>الحالة:</label>
+                        <select id="filterDonorStatus" class="filter-select">
+                            <option value="">جميع الحالات</option>
+                            <option value="active">نشط</option>
+                            <option value="inactive">غير نشط</option>
+                            <option value="suspended">موقوف</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <button class="btn btn-success" id="applyDonorFilters">تطبيق الفلاتر</button>
+                    <button class="btn btn-secondary" id="resetDonorFilters">إعادة تعيين</button>
+                </div>
+            </div>
+            
+            <!-- جدول المتبرعين -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="data-table" id="donorsTable">
+                            <thead>
+                                <tr>
+                                    <th>الاسم الكامل</th>
+                                    <th>رقم الهاتف</th>
+                                    <th>المدينة</th>
+                                    <th>النوع</th>
+                                    <th>المبلغ الشهري</th>
+                                    <th>إجمالي التبرعات</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="donorsTableBody">
+                                <!-- سيتم تعبئتها جافاسكريبت -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- ترقيم الصفحات -->
+                    <div class="pagination" id="donorsPagination">
+                        <!-- سيتم تعبئتها جافاسكريبت -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة التبرعات -->
+        <section id="donations" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-donate"></i> إدارة التبرعات</h1>
+                <div class="page-subtitle">تسجيل ومتابعة التبرعات</div>
+            </div>
+            
+            <!-- شريط الإجراءات -->
+            <div class="action-bar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="donationSearch" placeholder="ابحث في التبرعات...">
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="addDonationBtn">
+                        <i class="fas fa-plus"></i> تسجيل تبرع
+                    </button>
+                    <button class="btn btn-success" id="processMonthlyBtn">
+                        <i class="fas fa-sync"></i> معالجة الشهرية
+                    </button>
+                    <button class="btn btn-secondary" id="exportDonationsBtn">
+                        <i class="fas fa-download"></i> تصدير
+                    </button>
+                </div>
+            </div>
+            
+            <!-- فلاتر التاريخ -->
+            <div class="date-filters">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>من تاريخ:</label>
+                        <input type="date" id="startDate" class="filter-input">
+                    </div>
+                    <div class="filter-group">
+                        <label>إلى تاريخ:</label>
+                        <input type="date" id="endDate" class="filter-input">
+                    </div>
+                    <div class="filter-group">
+                        <label>النوع:</label>
+                        <select id="filterDonationType" class="filter-select">
+                            <option value="">جميع الأنواع</option>
+                            <option value="cash">نقدي</option>
+                            <option value="bank_transfer">تحويل بنكي</option>
+                            <option value="check">شيك</option>
+                            <option value="online">أونلاين</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>الحالة:</label>
+                        <select id="filterDonationStatus" class="filter-select">
+                            <option value="">جميع الحالات</option>
+                            <option value="pending">قيد الانتظار</option>
+                            <option value="completed">مكتمل</option>
+                            <option value="cancelled">ملغي</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn btn-success" id="applyDateFilters">تطبيق</button>
+                        <button class="btn btn-secondary" id="resetDateFilters">إعادة تعيين</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- جدول التبرعات -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="data-table" id="donationsTable">
+                            <thead>
+                                <tr>
+                                    <th>التاريخ</th>
+                                    <th>المتبرع</th>
+                                    <th>المحتاج</th>
+                                    <th>المبلغ</th>
+                                    <th>النوع</th>
+                                    <th>المدير المسؤول</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="donationsTableBody">
+                                <!-- سيتم تعبئتها جافاسكريبت -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- ترقيم الصفحات -->
+                    <div class="pagination" id="donationsPagination">
+                        <!-- سيتم تعبئتها جافاسكريبت -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة المحتاجين -->
+        <section id="patients" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-heart"></i> إدارة المحتاجين</h1>
+                <p class="page-subtitle">إدارة حالات المحتاجين وتتبع المساعدات</p>
+            </div>
+            
+            <!-- شريط الإجراءات -->
+            <div class="action-bar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="patientSearch" placeholder="ابحث عن محتاج...">
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="addPatientBtn">
+                        <i class="fas fa-plus"></i> إضافة محتاج
+                    </button>
+                    <button class="btn btn-warning" id="viewUrgentBtn">
+                        <i class="fas fa-exclamation-triangle"></i> الحالات العاجلة
+                    </button>
+                    <button class="btn btn-secondary" id="exportPatientsBtn">
+                        <i class="fas fa-download"></i> تصدير
+                    </button>
+                </div>
+            </div>
+            
+            <!-- فلاتر المحتاجين -->
+            <div class="advanced-filters" id="patientFilters">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>المدينة:</label>
+                        <select id="filterPatientCity" class="filter-select">
+                            <option value="">جميع المدن</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>مستوى الأولوية:</label>
+                        <select id="filterPriority" class="filter-select">
+                            <option value="">جميع المستويات</option>
+                            <option value="urgent">عاجل</option>
+                            <option value="high">مرتفع</option>
+                            <option value="medium">متوسط</option>
+                            <option value="low">منخفض</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>الحالة:</label>
+                        <select id="filterPatientStatus" class="filter-select">
+                            <option value="">جميع الحالات</option>
+                            <option value="pending">قيد الانتظار</option>
+                            <option value="active">نشط</option>
+                            <option value="completed">مكتمل</option>
+                            <option value="rejected">مرفوض</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <button class="btn btn-success" id="applyPatientFilters">تطبيق الفلاتر</button>
+                    <button class="btn btn-secondary" id="resetPatientFilters">إعادة تعيين</button>
+                </div>
+            </div>
+            
+            <!-- جدول المحتاجين -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="data-table" id="patientsTable">
+                            <thead>
+                                <tr>
+                                    <th>الاسم الكامل</th>
+                                    <th>العمر</th>
+                                    <th>المدينة</th>
+                                    <th>أفراد الأسرة</th>
+                                    <th>الدخل الشهري</th>
+                                    <th>المستلم</th>
+                                    <th>مستوى الأولوية</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patientsTableBody">
+                                <!-- سيتم تعبئتها جافاسكريبت -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- ترقيم الصفحات -->
+                    <div class="pagination" id="patientsPagination">
+                        <!-- سيتم تعبئتها جافاسكريبت -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة اقتراح الحالات -->
+        <section id="suggestions" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-lightbulb"></i> اقتراح حالات محتاجين</h1>
+                <p class="page-subtitle">المتبرعين يمكنهم اقتراح حالات محتاجين</p>
+            </div>
+            
+            <!-- نموذج اقتراح حالة جديدة -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-plus-circle"></i> اقتراح حالة جديدة</h3>
+                </div>
+                <div class="card-body">
+                    <form id="suggestionForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="suggestionFullName">الاسم الكامل *</label>
+                                <input type="text" id="suggestionFullName" required placeholder="أدخل الاسم الكامل">
+                            </div>
+                            <div class="form-group">
+                                <label for="suggestionPhone">رقم الهاتف</label>
+                                <input type="tel" id="suggestionPhone" placeholder="أدخل رقم الهاتف">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="suggestionCity">المدينة *</label>
+                                <input type="text" id="suggestionCity" required placeholder="أدخل المدينة">
+                            </div>
+                            <div class="form-group">
+                                <label for="suggestionAddress">العنوان</label>
+                                <input type="text" id="suggestionAddress" placeholder="أدخل العنوان">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="suggestionSituation">وصف الحالة *</label>
+                            <textarea id="suggestionSituation" rows="4" required placeholder="صف الحالة بالتفصيل..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="suggestedBy">الاسم (اختياري)</label>
+                            <input type="text" id="suggestedBy" placeholder="اسم المقترح">
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i> إرسال الاقتراح
+                            </button>
+                            <button type="reset" class="btn btn-secondary">مسح النموذج</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- اقتراحاتي السابقة -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h3><i class="fas fa-history"></i> اقتراحاتي السابقة</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="data-table" id="mySuggestionsTable">
+                            <thead>
+                                <tr>
+                                    <th>التاريخ</th>
+                                    <th>اسم المحتاج</th>
+                                    <th>المدينة</th>
+                                    <th>وصف الحالة</th>
+                                    <th>الحالة</th>
+                                    <th>ملاحظات المراجعة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mySuggestionsTableBody">
+                                <!-- سيتم تعبئتها جافاسكريبت -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة التقارير -->
+        <section id="reports" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-chart-bar"></i> التقارير والإحصائيات</h1>
+                <p class="page-subtitle">تقارير شاملة وتحليلات مالية</p>
+            </div>
+            
+            <!-- فلاتر التقارير -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="report-filters">
+                        <div class="filter-row">
+                            <div class="filter-group">
+                                <label>نوع التقرير:</label>
+                                <select id="reportType" class="filter-select">
+                                    <option value="summary">تقرير موجز</option>
+                                    <option value="financial">تقرير مالي</option>
+                                    <option value="monthly">تقرير شهري</option>
+                                    <option value="donor_analytics">تحليل المتبرعين</option>
+                                    <option value="patient_analytics">تحليل المحتاجين</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label>الفترة:</label>
+                                <select id="reportPeriod" class="filter-select">
+                                    <option value="today">اليوم</option>
+                                    <option value="week">هذا الأسبوع</option>
+                                    <option value="month">هذا الشهر</option>
+                                    <option value="quarter">هذا الربع</option>
+                                    <option value="year">هذه السنة</option>
+                                    <option value="custom">مخصص</option>
+                                </select>
+                            </div>
+                            <div class="filter-group custom-dates" style="display: none;">
+                                <label>من:</label>
+                                <input type="date" id="customStartDate" class="filter-input">
+                                <label>إلى:</label>
+                                <input type="date" id="customEndDate" class="filter-input">
+                            </div>
+                            <div class="filter-actions">
+                                <button class="btn btn-success" id="generateReport">
+                                    <i class="fas fa-chart-line"></i> توليد التقرير
+                                </button>
+                                <button class="btn btn-primary" id="exportReport">
+                                    <i class="fas fa-download"></i> تصدير التقرير
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- عرض التقرير -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-file-alt"></i> التقرير</h3>
+                    <div class="report-date" id="reportDateRange"></div>
+                </div>
+                <div class="card-body">
+                    <div id="reportContent">
+                        <!-- سيتم تعبئتها جافاسكريبت -->
+                    </div>
+                    
+                    <!-- الرسوم البيانية -->
+                    <div class="report-charts" id="reportCharts">
+                        <!-- سيتم تعبئتها جافاسكريبت -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة المديرين -->
+        <section id="admins" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-user-shield"></i> إدارة المديرين</h1>
+                <p class="page-subtitle">إدارة حسابات المديرين والصلاحيات</p>
+            </div>
+            
+            <!-- شريط الإجراءات -->
+            <div class="action-bar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="adminSearch" placeholder="ابحث عن مدير...">
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="addAdminBtn">
+                        <i class="fas fa-plus"></i> إضافة مدير
+                    </button>
+                </div>
+            </div>
+            
+            <!-- جدول المديرين -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="data-table" id="adminsTable">
+                            <thead>
+                                <tr>
+                                    <th>الاسم الكامل</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>رقم الهاتف</th>
+                                    <th>الدور</th>
+                                    <th>الحالة</th>
+                                    <th>تاريخ الإنشاء</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminsTableBody">
+                                <!-- سيتم تعبئتها جافاسكريبت -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة الإعدادات -->
+        <section id="settings" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-cog"></i> إعدادات النظام</h1>
+                <p class="page-subtitle">تخصيص إعدادات التطبيق</p>
+            </div>
+            
+            <div class="settings-tabs">
+                <!-- علامات التبويب -->
+                <div class="tabs-header">
+                    <button class="tab-btn active" data-tab="general">عام</button>
+                    <button class="tab-btn" data-tab="donations">التبرعات</button>
+                    <button class="tab-btn" data-tab="notifications">الإشعارات</button>
+                    <button class="tab-btn" data-tab="backup">النسخ الاحتياطي</button>
+                </div>
+                
+                <!-- محتوى علامات التبويب -->
+                <div class="tabs-content">
+                    <!-- الإعدادات العامة -->
+                    <div class="tab-pane active" id="generalTab">
+                        <form id="generalSettingsForm">
+                            <div class="form-group">
+                                <label for="siteName">اسم الموقع</label>
+                                <input type="text" id="siteName" value="نظام التبرعات المغربي">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="siteCurrency">العملة</label>
+                                <select id="siteCurrency">
+                                    <option value="MAD">درهم مغربي (MAD)</option>
+                                    <option value="USD">دولار أمريكي (USD)</option>
+                                    <option value="EUR">يورو (EUR)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="timezone">المنطقة الزمنية</label>
+                                <select id="timezone">
+                                    <option value="Africa/Casablanca">الدار البيضاء (GMT+1)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="recordsPerPage">عدد السجلات في الصفحة</label>
+                                <input type="number" id="recordsPerPage" value="20" min="5" max="100">
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-success">حفظ الإعدادات</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- إعدادات التبرعات -->
+                    <div class="tab-pane" id="donationsTab">
+                        <form id="donationSettingsForm">
+                            <div class="form-group">
+                                <label for="defaultMonthlyDate">يوم السحب الشهري الافتراضي</label>
+                                <input type="number" id="defaultMonthlyDate" value="5" min="1" max="28">
+                                <small>اليوم من كل شهر لسحب التبرعات الشهرية تلقائياً</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="minDonationAmount">الحد الأدنى للتبرع</label>
+                                <input type="number" id="minDonationAmount" value="10">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="donationTypes">أنواع التبرعات المسموحة</label>
+                                <div class="checkbox-group">
+                                    <label><input type="checkbox" name="donationTypes" value="cash" checked> نقدي</label>
+                                    <label><input type="checkbox" name="donationTypes" value="bank_transfer" checked> تحويل بنكي</label>
+                                    <label><input type="checkbox" name="donationTypes" value="check" checked> شيك</label>
+                                    <label><input type="checkbox" name="donationTypes" value="online" checked> أونلاين</label>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-success">حفظ الإعدادات</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- إعدادات النسخ الاحتياطي -->
+                    <div class="tab-pane" id="backupTab">
+                        <div class="backup-info">
+                            <h4>حالة النسخ الاحتياطي</h4>
+                            <p>آخر نسخة احتياطية: <span id="lastBackup">غير متوفر</span></p>
+                            <p>حجم قاعدة البيانات: <span id="dbSize">جاري التحميل...</span></p>
+                        </div>
+                        
+                        <div class="backup-actions">
+                            <button class="btn btn-primary" id="manualBackupBtn">
+                                <i class="fas fa-save"></i> إنشاء نسخة احتياطية يدوية
+                            </button>
+                            <button class="btn btn-secondary" id="restoreBackupBtn">
+                                <i class="fas fa-undo"></i> استعادة نسخة احتياطية
+                            </button>
+                            <button class="btn btn-info" id="scheduleBackupBtn">
+                                <i class="fas fa-calendar-alt"></i> جدولة نسخ احتياطية
+                            </button>
+                        </div>
+                        
+                        <div class="backup-list mt-4">
+                            <h4>النسخ الاحتياطية المتاحة</h4>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>اسم الملف</th>
+                                            <th>التاريخ</th>
+                                            <th>الحجم</th>
+                                            <th>الإجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="backupListTable">
+                                        <!-- سيتم تعبئتها جافاسكريبت -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- الأزرار العائمة للجوال -->
+    <div class="fab-container">
+        <button class="fab-btn fab-main" id="fabMain">
+            <i class="fas fa-plus"></i>
+        </button>
+        <div class="fab-actions">
+            <button class="fab-btn fab-action" data-action="addDonor" title="إضافة متبرع">
+                <i class="fas fa-user-plus"></i>
+            </button>
+            <button class="fab-btn fab-action" data-action="addDonation" title="إضافة تبرع">
+                <i class="fas fa-hand-holding-usd"></i>
+            </button>
+            <button class="fab-btn fab-action" data-action="addPatient" title="إضافة محتاج">
+                <i class="fas fa-heart"></i>
+            </button>
+            <button class="fab-btn fab-action" data-action="suggestCase" title="اقتراح حالة">
+                <i class="fas fa-lightbulb"></i>
+            </button>
         </div>
     </div>
 
-    <!-- شاشة تسجيل الدخول -->
-    <div class="login-screen" id="login-screen">
-        <div class="login-container">
-            <div class="login-header">
-                <div class="logo">
-                    <i class="fas fa-hands-helping"></i>
-                    <h1>نظام التبرعات المغربي</h1>
-                </div>
-                <p>منصة متكاملة لإدارة التبرعات الخيرية</p>
+    <!-- النوافذ المنبثقة (Modals) -->
+    
+    <!-- نافذة تسجيل التبرع -->
+    <div class="modal" id="donationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-donate"></i> تسجيل تبرع جديد</h3>
+                <button class="modal-close">&times;</button>
             </div>
-            
-            <div class="login-form">
-                <form id="login-form">
-                    <div class="form-group">
-                        <label for="email">
-                            <i class="fas fa-envelope"></i>
-                            البريد الإلكتروني
-                        </label>
-                        <input type="email" id="email" required placeholder="admin@example.com">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="password">
-                            <i class="fas fa-lock"></i>
-                            كلمة المرور
-                        </label>
-                        <div class="password-input">
-                            <input type="password" id="password" required placeholder="أدخل كلمة المرور">
-                            <button type="button" class="toggle-password" onclick="togglePasswordVisibility()">
-                                <i class="fas fa-eye"></i>
-                            </button>
+            <div class="modal-body">
+                <form id="donationForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modalDonorId">المتبرع *</label>
+                            <select id="modalDonorId" required>
+                                <option value="">اختر المتبرع...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="modalPatientId">المحتاج *</label>
+                            <select id="modalPatientId" required>
+                                <option value="">اختر المحتاج...</option>
+                            </select>
                         </div>
                     </div>
                     
-                    <div class="form-options">
-                        <label class="checkbox">
-                            <input type="checkbox" id="remember-me">
-                            <span>تذكرني</span>
-                        </label>
-                        <a href="#" class="forgot-password" onclick="showForgotPassword()">نسيت كلمة المرور؟</a>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modalAmount">المبلغ *</label>
+                            <input type="number" id="modalAmount" required min="1" step="0.01" placeholder="أدخل المبلغ">
+                        </div>
+                        <div class="form-group">
+                            <label for="modalDonationType">نوع التبرع *</label>
+                            <select id="modalDonationType" required>
+                                <option value="cash">نقدي</option>
+                                <option value="bank_transfer">تحويل بنكي</option>
+                                <option value="check">شيك</option>
+                                <option value="online">أونلاين</option>
+                                <option value="other">أخرى</option>
+                            </select>
+                        </div>
                     </div>
                     
-                    <button type="submit" class="btn btn-primary btn-block btn-login">
-                        <i class="fas fa-sign-in-alt"></i>
-                        تسجيل الدخول
-                    </button>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modalDonationDate">تاريخ التبرع *</label>
+                            <input type="date" id="modalDonationDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="modalReceiptNumber">رقم الإيصال</label>
+                            <input type="text" id="modalReceiptNumber" placeholder="رقم الإيصال (اختياري)">
+                        </div>
+                    </div>
                     
-                    <div class="login-footer">
-                        <p>© 2023 نظام التبرعات المغربي. جميع الحقوق محفوظة.</p>
-                        <p>الإصدار 1.0.0</p>
+                    <div class="form-group">
+                        <label for="modalNotes">ملاحظات</label>
+                        <textarea id="modalNotes" rows="3" placeholder="ملاحظات إضافية..."></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">تسجيل التبرع</button>
+                        <button type="button" class="btn btn-secondary modal-close">إلغاء</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
-
-    <!-- التطبيق الرئيسي (مخفي في البداية) -->
-    <div class="app-container" id="app-container" style="display: none;">
-        <!-- شريط التنقل العلوي -->
-        <nav class="navbar">
-            <div class="navbar-left">
-                <button class="menu-toggle" onclick="toggleSidebar()">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <div class="logo-small">
-                    <i class="fas fa-hands-helping"></i>
-                    <span>التبرعات</span>
-                </div>
-            </div>
-            
-            <div class="navbar-center">
-                <div class="date-display" id="current-date"></div>
-            </div>
-            
-            <div class="navbar-right">
-                <div class="notifications">
-                    <button class="notification-btn" onclick="toggleNotifications()">
-                        <i class="fas fa-bell"></i>
-                        <span class="notification-count" id="notification-count">0</span>
-                    </button>
-                    <div class="notification-dropdown" id="notification-dropdown">
-                        <div class="notification-header">
-                            <h4>الإشعارات</h4>
-                            <button class="mark-all-read" onclick="markAllNotificationsAsRead()">تحديد الكل كمقروء</button>
-                        </div>
-                        <div class="notification-list" id="notification-list">
-                            <!-- سيتم تعبئتها بالإشعارات -->
-                        </div>
-                        <div class="notification-footer">
-                            <a href="#" onclick="showAllNotifications()">عرض جميع الإشعارات</a>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="user-menu">
-                    <button class="user-btn" onclick="toggleUserMenu()">
-                        <div class="user-avatar">
-                            <i class="fas fa-user-shield"></i>
-                        </div>
-                        <span class="user-name" id="user-name">المدير</span>
-                        <i class="fas fa-chevron-down"></i>
-                    </button>
-                    <div class="user-dropdown" id="user-dropdown">
-                        <div class="user-info">
-                            <div class="user-avatar-large">
-                                <i class="fas fa-user-shield"></i>
-                            </div>
-                            <div>
-                                <h4 id="user-full-name">مدير النظام</h4>
-                                <p id="user-email">admin@example.com</p>
-                                <p id="user-role">مدير عام</p>
-                            </div>
-                        </div>
-                        <div class="user-links">
-                            <a href="#" onclick="showProfile()">
-                                <i class="fas fa-user"></i>
-                                الملف الشخصي
-                            </a>
-                            <a href="#" onclick="showSettings()">
-                                <i class="fas fa-cog"></i>
-                                الإعدادات
-                            </a>
-                            <a href="#" onclick="showHelp()">
-                                <i class="fas fa-question-circle"></i>
-                                المساعدة
-                            </a>
-                        </div>
-                        <button class="btn btn-logout" onclick="logout()">
-                            <i class="fas fa-sign-out-alt"></i>
-                            تسجيل الخروج
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </nav>
-
-        <!-- الشريط الجانبي -->
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-header">
-                <div class="logo">
-                    <i class="fas fa-hands-helping"></i>
-                    <h2>نظام التبرعات</h2>
-                </div>
-                <button class="close-sidebar" onclick="toggleSidebar()">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            
-            <div class="sidebar-search">
-                <input type="text" id="sidebar-search" placeholder="بحث...">
-                <i class="fas fa-search"></i>
-            </div>
-            
-            <div class="sidebar-menu">
-                <div class="menu-section">
-                    <h3>الرئيسية</h3>
-                    <a href="#" class="menu-item active" onclick="showPage('dashboard')">
-                        <i class="fas fa-tachometer-alt"></i>
-                        <span>لوحة التحكم</span>
-                        <div class="menu-badge" id="dashboard-badge"></div>
-                    </a>
-                </div>
-                
-                <div class="menu-section">
-                    <h3>الإدارة</h3>
-                    <a href="#" class="menu-item" onclick="showPage('donors')">
-                        <i class="fas fa-users"></i>
-                        <span>المتبرعين</span>
-                        <div class="menu-badge" id="donors-badge">0</div>
-                    </a>
-                    <a href="#" class="menu-item" onclick="showPage('donations')">
-                        <i class="fas fa-donate"></i>
-                        <span>التبرعات</span>
-                        <div class="menu-badge" id="donations-badge">0</div>
-                    </a>
-                    <a href="#" class="menu-item" onclick="showPage('patients')">
-                        <i class="fas fa-hand-holding-heart"></i>
-                        <span>المحتاجين</span>
-                        <div class="menu-badge" id="patients-badge">0</div>
-                    </a>
-                    <a href="#" class="menu-item" onclick="showPage('admins')">
-                        <i class="fas fa-user-shield"></i>
-                        <span>المديرين</span>
-                        <div class="menu-badge" id="admins-badge">0</div>
-                    </a>
-                </div>
-                
-                <div class="menu-section">
-                    <h3>التبرعات الشهرية</h3>
-                    <a href="#" class="menu-item" onclick="showPage('monthly-donations')">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span>المتابعة الشهرية</span>
-                        <div class="menu-badge badge-warning" id="overdue-badge">0</div>
-                    </a>
-                    <a href="#" class="menu-item" onclick="showPage('recurring-donations')">
-                        <i class="fas fa-sync-alt"></i>
-                        <span>التبرعات الدورية</span>
-                    </a>
-                </div>
-                
-                <div class="menu-section">
-                    <h3>التقارير</h3>
-                    <a href="#" class="menu-item" onclick="showPage('reports')">
-                        <i class="fas fa-chart-bar"></i>
-                        <span>التقارير الإحصائية</span>
-                    </a>
-                    <a href="#" class="menu-item" onclick="showPage('financial-reports')">
-                        <i class="fas fa-file-invoice-dollar"></i>
-                        <span>التقارير المالية</span>
-                    </a>
-                    <a href="#" class="menu-item" onclick="showPage('export')">
-                        <i class="fas fa-file-export"></i>
-                        <span>تصدير البيانات</span>
-                    </a>
-                </div>
-                
-                <div class="menu-section">
-                    <h3>الاقتراحات</h3>
-                    <a href="#" class="menu-item" onclick="showPage('suggestions')">
-                        <i class="fas fa-lightbulb"></i>
-                        <span>اقتراحات الحالات</span>
-                        <div class="menu-badge badge-info" id="suggestions-badge">0</div>
-                    </a>
-                    <a href="#" class="menu-item" onclick="showPage('add-suggestion')">
-                        <i class="fas fa-plus-circle"></i>
-                        <span>اقتراح حالة جديدة</span>
-                    </a>
-                </div>
-                
-                <div class="menu-section">
-                    <h3>الإعدادات</h3>
-                    <a href="#" class="menu-item" onclick="showPage('settings')">
-                        <i class="fas fa-cogs"></i>
-                        <span>إعدادات النظام</span>
-                    </a>
-                    <a href="#" class="menu-item" onclick="showPage('backup')">
-                        <i class="fas fa-database"></i>
-                        <span>النسخ الاحتياطي</span>
-                    </a>
-                </div>
-            </div>
-            
-            <div class="sidebar-footer">
-                <div class="system-status">
-                    <div class="status-indicator online"></div>
-                    <span>النظام متصل</span>
-                </div>
-                <button class="btn btn-primary btn-sm btn-block" onclick="processMonthlyDonations()">
-                    <i class="fas fa-sync-alt"></i>
-                    معالجة التبرعات الشهرية
-                </button>
-            </div>
-        </aside>
-
-        <!-- المحتوى الرئيسي -->
-        <main class="main-content" id="main-content">
-            <!-- شريط العنوان -->
-            <div class="content-header" id="content-header">
-                <h1 id="page-title">لوحة التحكم</h1>
-                <div class="breadcrumb" id="breadcrumb">
-                    <a href="#" onclick="showPage('dashboard')">الرئيسية</a>
-                    <i class="fas fa-chevron-left"></i>
-                    <span>لوحة التحكم</span>
-                </div>
-                <div class="header-actions" id="header-actions">
-                    <button class="btn btn-primary" onclick="refreshPage()">
-                        <i class="fas fa-sync-alt"></i>
-                        تحديث
-                    </button>
-                </div>
-            </div>
-
-            <!-- منطقة المحتوى الديناميكي -->
-            <div class="content-area" id="content-area">
-                <!-- سيتم تحميل المحتوى هنا -->
-            </div>
-
-            <!-- التذييل -->
-            <footer class="content-footer">
-                <div class="footer-content">
-                    <div class="footer-section">
-                        <h4>نظام التبرعات المغربي</h4>
-                        <p>منصة متكاملة لإدارة التبرعات الخيرية وتوزيعها على المحتاجين</p>
-                    </div>
-                    <div class="footer-section">
-                        <h4>روابط سريعة</h4>
-                        <a href="#" onclick="showPage('donors')">المتبرعين</a>
-                        <a href="#" onclick="showPage('patients')">المحتاجين</a>
-                        <a href="#" onclick="showPage('reports')">التقارير</a>
-                    </div>
-                    <div class="footer-section">
-                        <h4>الدعم</h4>
-                        <a href="#" onclick="showHelp()">المساعدة</a>
-                        <a href="#" onclick="showContact()">اتصل بنا</a>
-                        <a href="#" onclick="showAbout()">حول النظام</a>
-                    </div>
-                </div>
-                <div class="footer-bottom">
-                    <p>© 2023 نظام التبرعات المغربي. جميع الحقوق محفوظة.</p>
-                    <p>الإصدار 1.0.0 | آخر تحديث: <span id="last-update">2023-10-05</span></p>
-                </div>
-            </footer>
-        </main>
-
-        <!-- زر الإجراءات السريعة للجوال -->
-        <div class="floating-actions">
-            <button class="fab-main" onclick="toggleFAB()">
-                <i class="fas fa-plus"></i>
-            </button>
-            <div class="fab-menu">
-                <button class="fab-item" onclick="showPage('add-donation')" title="إضافة تبرع">
-                    <i class="fas fa-donate"></i>
-                </button>
-                <button class="fab-item" onclick="showPage('add-donor')" title="إضافة متبرع">
-                    <i class="fas fa-user-plus"></i>
-                </button>
-                <button class="fab-item" onclick="showPage('add-patient')" title="إضافة محتاج">
-                    <i class="fas fa-hand-holding-medical"></i>
-                </button>
-                <button class="fab-item" onclick="showPage('add-suggestion')" title="اقتراح حالة">
-                    <i class="fas fa-lightbulb"></i>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- القوائم النمطية (Modals) -->
-    <!-- نموذج إضافة تبرع -->
-    <div class="modal" id="add-donation-modal">
-        <div class="modal-content">
-            <!-- سيتم تحميل المحتوى ديناميكياً -->
-        </div>
-    </div>
-
-    <!-- نموذج الإعدادات السريعة -->
-    <div class="modal" id="quick-settings-modal">
-        <div class="modal-content">
-            <!-- سيتم تحميل المحتوى ديناميكياً -->
-        </div>
-    </div>
-
-    <!-- التحميل المتقدم -->
-    <div class="loader-overlay" id="loader-overlay">
-        <div class="loader-content">
-            <div class="loader-spinner">
-                <div class="spinner"></div>
-            </div>
-            <p id="loader-message">جاري التحميل...</p>
-        </div>
-    </div>
-
-    <!-- JavaScript Libraries -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ar.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/locale/ar.js"></script>
     
-    <!-- Custom JavaScript -->
-    <script src="js/app.js"></script>
+    <!-- نافذة تفاصيل المتبرع -->
+    <div class="modal" id="donorDetailModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3><i class="fas fa-user"></i> تفاصيل المتبرع</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-tabs">
+                    <div class="tabs-header">
+                        <button class="tab-btn active" data-tab="donorInfo">معلومات المتبرع</button>
+                        <button class="tab-btn" data-tab="donorHistory">تاريخ التبرعات</button>
+                        <button class="tab-btn" data-tab="donorStats">الإحصائيات</button>
+                    </div>
+                    
+                    <div class="tabs-content">
+                        <div class="tab-pane active" id="donorInfoTab">
+                            <!-- سيتم تعبئتها جافاسكريبت -->
+                        </div>
+                        
+                        <div class="tab-pane" id="donorHistoryTab">
+                            <div id="donorHistoryContent">
+                                <!-- سيتم تعبئتها جافاسكريبت -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تفاصيل المحتاج -->
+    <div class="modal" id="patientDetailModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3><i class="fas fa-heart"></i> تفاصيل المحتاج</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-tabs">
+                    <div class="tabs-header">
+                        <button class="tab-btn active" data-tab="patientInfo">معلومات المحتاج</button>
+                        <button class="tab-btn" data-tab="patientHistory">تاريخ التبرعات</button>
+                        <button class="tab-btn" data-tab="patientHelp">المساعدات المقدمة</button>
+                    </div>
+                    
+                    <div class="tabs-content">
+                        <div class="tab-pane active" id="patientInfoTab">
+                            <!-- سيتم تعبئتها جافاسكريبت -->
+                        </div>
+                        
+                        <div class="tab-pane" id="patientHistoryTab">
+                            <div id="patientHistoryContent">
+                                <!-- سيتم تعبئتها جافاسكريبت -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التحميل -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>جاري التحميل...</p>
+        </div>
+    </div>
+
+    <!-- الإشعارات -->
+    <div class="notifications-container" id="notificationsContainer"></div>
+
+    <!-- JavaScript -->
+    <script src="js/utils.js"></script>
     <script src="js/dashboard.js"></script>
     <script src="js/donors.js"></script>
     <script src="js/donations.js"></script>
     <script src="js/patients.js"></script>
-    <script src="js/admins.js"></script>
-    <script src="js/reports.js"></script>
     <script src="js/suggestions.js"></script>
-    <script src="js/utils.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/admins.js"></script>
+    <script src="js/app.js"></script>
     
-    <!-- Service Worker -->
+    <!-- الرسوم البيانية -->
     <script>
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('service-worker.js')
-                .then(registration => {
-                    console.log('Service Worker registered with scope:', registration.scope);
-                })
-                .catch(error => {
-                    console.log('Service Worker registration failed:', error);
-                });
-        }
+        // سيتم تهيئة الرسوم البيانية في dashboard.js
     </script>
 </body>
 </html>
